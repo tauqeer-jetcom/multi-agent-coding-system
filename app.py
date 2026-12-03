@@ -64,14 +64,25 @@ if st.button("🚀 Run Coding Pipeline", type="primary"):
                 st.subheader(f"Execution Trace ({len(trace.tool_calls)} tool calls)")
                 for idx, tc in enumerate(trace.tool_calls, 1):
                     with st.expander(f"Tool Call #{idx}: `{tc.tool_name}` (Exit Code: {tc.exit_code})"):
-                        st.markdown(f"**Latency:** {tc.latency_ms} ms")
-                        st.markdown("**Executed Code:**")
-                        st.code(tc.code_executed, language="python")
+                        st.write(tc)
+                        st.markdown("**Executed code:**")
+                        st.markdown("**Executed code:**")
+                        if hasattr(tc, 'input'):
+                            st.code(str(tc.input), language="python")
+                        elif hasattr(tc, 'arguments'):
+                            st.code(str(tc.arguments), language="python")
+                        elif hasattr(tc, 'args'):
+                            st.code(str(tc.args), language="python")
+                        else:
+                            st.write(tc) # Fallback: just print the whole object
+                            
                         st.markdown("**Stdout:**")
-                        st.code(tc.stdout)
-                        if tc.stderr:
-                            st.markdown("**Stderr:**")
-                            st.code(tc.stderr)
+                        if hasattr(tc, 'result'):
+                            st.code(str(tc.result))
+                        elif hasattr(tc, 'output'):
+                            st.code(str(tc.output))
+                        else:
+                            st.write("Result data not found.")
                             
             with tab4:
                 st.subheader("Trace JSON Record")
